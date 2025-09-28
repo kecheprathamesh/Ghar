@@ -1,0 +1,10 @@
+{% extends 'layout.html' %}
+{% block content %}
+  <h2>{{ legend }}</h2>
+  <form method="POST">
+    {{ form.hidden_tag() }}
+    <p>{{ form.title.label }}<br>{{ form.title(size=80) }}</p>
+    <p>{{ form.content.label }}<br>{{ form.content(rows=10, cols=80) }}</p>
+    <p>{{ form.submit(class_='btn btn-primary') }}</p>
+  </form>
+{% endblock %}

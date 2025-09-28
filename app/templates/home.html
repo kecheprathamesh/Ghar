@@ -1,0 +1,22 @@
+{% extends 'layout.html' %}
+{% block content %}
+  <h2>Recent Posts</h2>
+  {% for post in posts.items %}
+    <div class="card">
+      <h3><a href="{{ url_for('main.post', post_id=post.id) }}">{{ post.title }}</a></h3>
+      <small>By {{ post.author.username }} on {{ post.date_posted.strftime('%Y-%m-%d') }}</small>
+      <p>{{ post.content[:200] }}{% if post.content|length > 200 %}...{% endif %}</p>
+    </div>
+  {% else %}
+    <p>No posts yet.</p>
+  {% endfor %}
+
+  <div>
+    {% if posts.has_prev %}
+      <a href="{{ url_for('main.home', page=posts.prev_num) }}">Previous</a>
+    {% endif %}
+    {% if posts.has_next %}
+      <a href="{{ url_for('main.home', page=posts.next_num) }}">Next</a>
+    {% endif %}
+  </div>
+{% endblock %}
