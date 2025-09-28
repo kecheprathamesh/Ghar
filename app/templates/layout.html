@@ -5,33 +5,57 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Flask Blog</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
   </head>
   <body>
-    <nav class="navbar">
-      <div class="container">
-        <a href="{{ url_for('main.home') }}" style="color: white; text-decoration:none; font-weight:bold;">Flask Blog</a>
-        <span style="float:right;">
+    <!-- Material Design App Bar -->
+    <header class="mdc-top-app-bar">
+      <div class="mdc-top-app-bar__row">
+        <section class="mdc-top-app-bar__section mdc-top-app-bar__section--align-start">
+          <span class="mdc-top-app-bar__title">Flask Blog</span>
+        </section>
+        <section class="mdc-top-app-bar__section mdc-top-app-bar__section--align-end">
           {% if current_user.is_authenticated %}
-            <a href="{{ url_for('main.new_post') }}" style="color: white; margin-right: 10px;">New Post</a>
-            <a href="{{ url_for('main.auth_logout') }}" style="color: white;">Logout</a>
+            <a href="{{ url_for('main.new_post') }}" class="mdc-button mdc-button--raised">
+              <span class="mdc-button__ripple"></span>
+              <span class="mdc-button__label">New Post</span>
+            </a>
+            <a href="{{ url_for('main.auth_logout') }}" class="mdc-button">
+              <span class="mdc-button__ripple"></span>
+              <span class="mdc-button__label">Logout</span>
+            </a>
           {% else %}
-            <a href="{{ url_for('main.auth_login') }}" style="color: white; margin-right:10px;">Login</a>
-            <a href="{{ url_for('main.auth_register') }}" style="color: white;">Register</a>
+            <a href="{{ url_for('main.auth_login') }}" class="mdc-button">
+              <span class="mdc-button__ripple"></span>
+              <span class="mdc-button__label">Login</span>
+            </a>
+            <a href="{{ url_for('main.auth_register') }}" class="mdc-button mdc-button--raised">
+              <span class="mdc-button__ripple"></span>
+              <span class="mdc-button__label">Register</span>
+            </a>
           {% endif %}
-        </span>
+        </section>
       </div>
-    </nav>
+    </header>
 
-    <div class="container">
-      {% with messages = get_flashed_messages(with_categories=true) %}
-        {% if messages %}
-          {% for category, message in messages %}
-            <div class="flash {{ category }}">{{ message }}</div>
-          {% endfor %}
-        {% endif %}
-      {% endwith %}
+    <!-- Main content -->
+    <main class="mdc-top-app-bar--fixed-adjust">
+      <div class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% for category, message in messages %}
+              <div class="mdc-snackbar mdc-snackbar--{{ category }}">
+                <div class="mdc-snackbar__surface">
+                  <div class="mdc-snackbar__label">{{ message }}</div>
+                </div>
+              </div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
 
-      {% block content %}{% endblock %}
-    </div>
+        {% block content %}{% endblock %}
+      </div>
+    </main>
   </body>
 </html>
