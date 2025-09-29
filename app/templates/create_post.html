@@ -1,10 +1,28 @@
 {% extends 'layout.html' %}
 {% block content %}
-  <h2>{{ legend }}</h2>
-  <form method="POST">
-    {{ form.hidden_tag() }}
-    <p>{{ form.title.label }}<br>{{ form.title(size=80) }}</p>
-    <p>{{ form.content.label }}<br>{{ form.content(rows=10, cols=80) }}</p>
-    <p>{{ form.submit(class_='btn btn-primary') }}</p>
-  </form>
+  <div class="mt-32 mb-16">
+    <h1 class="text-center">{{ legend }}</h1>
+  </div>
+  
+  <div class="mdc-card">
+    <div class="mdc-card__content">
+      <form method="POST">
+        {{ form.hidden_tag() }}
+        
+        <div class="mdc-text-field">
+          {{ form.title(class_='mdc-text-field__input', placeholder=' ') }}
+          {{ form.title.label(class_='mdc-text-field__label') }}
+        </div>
+        
+        <div style="margin: 24px 0;">
+          {{ form.content.label(style='display: block; margin-bottom: 8px; color: #757575; font-size: 0.875rem;') }}
+          {{ form.content(class_='mdc-textarea', rows=10, placeholder='Write your post content here...') }}
+        </div>
+        
+        <div class="text-center mt-32">
+          {{ form.submit(class_='mdc-button mdc-button--raised', style='min-width: 120px;') }}
+        </div>
+      </form>
+    </div>
+  </div>
 {% endblock %}

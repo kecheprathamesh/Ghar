@@ -1,0 +1,87 @@
+{% extends 'layout.html' %}
+{% block content %}
+  <div class="mt-32 mb-16">
+    <h1 class="text-center">Explore GHAR</h1>
+    <p class="text-center" style="color: #757575; margin-top: 8px;">Discover new people and stories from our community</p>
+  </div>
+  
+  <!-- Search and Filter Controls -->
+  <div class="filter-controls">
+    <input type="text" class="filter-select" placeholder="Search users or posts..." style="flex: 1; max-width: 300px;">
+    <select class="filter-select">
+      <option value="all">All Users</option>
+      <option value="active">Most Active</option>
+      <option value="new">New Users</option>
+      <option value="popular">Most Popular</option>
+    </select>
+  </div>
+  
+  <!-- Users to Follow -->
+  <div class="mdc-card">
+    <div class="mdc-card__primary">
+      <h2 class="mdc-card__title">Discover People</h2>
+      <h3 class="mdc-card__subtitle">Connect with interesting people in our community</h3>
+    </div>
+    <div class="mdc-card__content">
+      {% if users %}
+        {% for user in users %}
+          <div class="user-card">
+            <div class="user-info">
+              <div class="user-avatar">{{ user.username[0].upper() }}{{ user.username[1].upper() if user.username|length > 1 else '' }}</div>
+              <div class="user-details">
+                <h3>{{ user.username }}</h3>
+                <p>{{ user.posts|length }} posts</p>
+              </div>
+            </div>
+            {% if current_user.is_authenticated and current_user != user %}
+              <form method="POST" action="{{ url_for('main.follow_user', user_id=user.id) }}" style="display: inline;">
+                <button type="submit" class="follow-btn {% if current_user.is_following(user) %}following{% endif %}">
+                  {% if current_user.is_following(user) %}Following{% else %}Follow{% endif %}
+                </button>
+              </form>
+            {% endif %}
+          </div>
+        {% endfor %}
+      {% else %}
+        <div class="text-center">
+          <p>No other users found.</p>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+  
+  <!-- Trending Topics -->
+  <div class="mdc-card">
+    <div class="mdc-card__primary">
+      <h2 class="mdc-card__title">Trending Topics</h2>
+      <h3 class="mdc-card__subtitle">What's popular in our community</h3>
+    </div>
+    <div class="mdc-card__content">
+      <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+        <span style="background: linear-gradient(135deg, #ff6b35, #f7931e); color: white; padding: 4px 12px; border-radius: 16px; font-size: 0.875rem;">#travel</span>
+        <span style="background: linear-gradient(135deg, #ff6b35, #f7931e); color: white; padding: 4px 12px; border-radius: 16px; font-size: 0.875rem;">#photography</span>
+        <span style="background: linear-gradient(135deg, #ff6b35, #f7931e); color: white; padding: 4px 12px; border-radius: 16px; font-size: 0.875rem;">#food</span>
+        <span style="background: linear-gradient(135deg, #ff6b35, #f7931e); color: white; padding: 4px 12px; border-radius: 16px; font-size: 0.875rem;">#technology</span>
+        <span style="background: linear-gradient(135deg, #ff6b35, #f7931e); color: white; padding: 4px 12px; border-radius: 16px; font-size: 0.875rem;">#lifestyle</span>
+        <span style="background: linear-gradient(135deg, #ff6b35, #f7931e); color: white; padding: 4px 12px; border-radius: 16px; font-size: 0.875rem;">#art</span>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Community Guidelines -->
+  <div class="mdc-card">
+    <div class="mdc-card__primary">
+      <h2 class="mdc-card__title">Community Guidelines</h2>
+      <h3 class="mdc-card__subtitle">Help us keep GHAR a safe place for everyone</h3>
+    </div>
+    <div class="mdc-card__content">
+      <ul style="margin: 0; padding-left: 20px;">
+        <li>Be respectful and kind to others</li>
+        <li>Share authentic stories and experiences</li>
+        <li>Respect privacy and personal boundaries</li>
+        <li>Report inappropriate content</li>
+        <li>Help create a positive community environment</li>
+      </ul>
+    </div>
+  </div>
+{% endblock %}

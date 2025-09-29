@@ -91,3 +91,36 @@ def delete_post(post_id):
     db.session.commit()
     flash('Your post has been deleted!', 'info')
     return redirect(url_for('main.home'))
+
+@main.route('/explore')
+def explore():
+    # Get all users except current user
+    users = User.query.filter(User.id != current_user.id).all() if current_user.is_authenticated else User.query.all()
+    return render_template('explore.html', users=users)
+
+@main.route('/follow/<int:user_id>', methods=['POST'])
+@login_required
+def follow_user(user_id):
+    user = User.query.get_or_404(user_id)
+    if user == current_user:
+        flash('You cannot follow yourself!', 'danger')
+        return redirect(url_for('main.explore'))
+    
+    if current_user.is_following(user):
+        current_user.unfollow(user)
+        flash(f'You are no longer following {user.username}', 'info')
+    else:
+        current_user.follow(user)
+        flash(f'You are now following {user.username}', 'success')
+    
+    db.session.commit()
+    return redirect(url_for('main.explore'))
+
+@main.route('/following')
+@login_required
+def following_posts():
+    page = request.args.get('page', 1, type=int)
+    # Get posts from users that current user is following
+    following_ids = [user.id for user in current_user.following]
+    posts = Post.query.filter(Post.user_id.in_(following_ids)).order_by(Post.date_posted.desc()).paginate(page=page, per_page=5)
+    return render_template('home.html', posts=posts, filter_type='following')

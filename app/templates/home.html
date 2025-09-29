@@ -1,22 +1,83 @@
 {% extends 'layout.html' %}
 {% block content %}
-  <h2>Recent Posts</h2>
+  <div class="mt-32 mb-16">
+    <h1 class="text-center">GHAR - Your Safe Place</h1>
+    <p class="text-center" style="color: #757575; margin-top: 8px;">Discover stories, share experiences, and connect with others</p>
+  </div>
+  
+  <!-- Filter and Sort Controls -->
+  <div class="filter-controls">
+    <a href="{{ url_for('main.home') }}" class="mdc-button {% if request.endpoint == 'main.home' %}mdc-button--raised{% endif %}">
+      <span class="mdc-button__ripple"></span>
+      <span class="mdc-button__label">Recent Posts</span>
+    </a>
+    {% if current_user.is_authenticated %}
+      <a href="{{ url_for('main.following_posts') }}" class="mdc-button {% if request.endpoint == 'main.following_posts' %}mdc-button--raised{% endif %}">
+        <span class="mdc-button__ripple"></span>
+        <span class="mdc-button__label">Following</span>
+      </a>
+    {% endif %}
+    <a href="{{ url_for('main.explore') }}" class="mdc-button {% if request.endpoint == 'main.explore' %}mdc-button--raised{% endif %}">
+      <span class="mdc-button__ripple"></span>
+      <span class="mdc-button__label">Explore</span>
+    </a>
+  </div>
+  
   {% for post in posts.items %}
-    <div class="card">
-      <h3><a href="{{ url_for('main.post', post_id=post.id) }}">{{ post.title }}</a></h3>
-      <small>By {{ post.author.username }} on {{ post.date_posted.strftime('%Y-%m-%d') }}</small>
-      <p>{{ post.content[:200] }}{% if post.content|length > 200 %}...{% endif %}</p>
+    <div class="mdc-card">
+      <div class="mdc-card__primary">
+        <h2 class="mdc-card__title">
+          <a href="{{ url_for('main.post', post_id=post.id) }}" style="color: #ff6b35; text-decoration: none;">
+            {{ post.title }}
+          </a>
+        </h2>
+        <h3 class="mdc-card__subtitle">
+          By {{ post.author.username }} on {{ post.date_posted.strftime('%B %d, %Y') }}
+        </h3>
+      </div>
+      <div class="mdc-card__content">
+        <p>{{ post.content[:200] }}{% if post.content|length > 200 %}...{% endif %}</p>
+      </div>
+      <div class="mdc-card__actions">
+        <div class="mdc-card__action-buttons">
+          <a href="{{ url_for('main.post', post_id=post.id) }}" class="mdc-button">
+            <span class="mdc-button__ripple"></span>
+            <span class="mdc-button__label">Read More</span>
+          </a>
+          {% if current_user.is_authenticated and current_user != post.author %}
+            <form method="POST" action="{{ url_for('main.follow_user', user_id=post.author.id) }}" style="display: inline;">
+              <button type="submit" class="follow-btn {% if current_user.is_following(post.author) %}following{% endif %}">
+                {% if current_user.is_following(post.author) %}Following {{ post.author.username }}{% else %}Follow {{ post.author.username }}{% endif %}
+              </button>
+            </form>
+          {% endif %}
+        </div>
+      </div>
     </div>
   {% else %}
-    <p>No posts yet.</p>
+    <div class="mdc-card">
+      <div class="mdc-card__content text-center">
+        <h3>No posts yet.</h3>
+        <p>Be the first to create a post and share your story!</p>
+        {% if current_user.is_authenticated %}
+          <a href="{{ url_for('main.new_post') }}" class="mdc-button mdc-button--raised mt-16">
+            <span class="mdc-button__ripple"></span>
+            <span class="mdc-button__label">Create Your First Post</span>
+          </a>
+        {% endif %}
+      </div>
+    </div>
   {% endfor %}
 
-  <div>
-    {% if posts.has_prev %}
-      <a href="{{ url_for('main.home', page=posts.prev_num) }}">Previous</a>
-    {% endif %}
-    {% if posts.has_next %}
-      <a href="{{ url_for('main.home', page=posts.next_num) }}">Next</a>
-    {% endif %}
-  </div>
+  {% if posts.pages > 1 %}
+    <div class="pagination">
+      {% if posts.has_prev %}
+        <a href="{{ url_for('main.home', page=posts.prev_num) }}">Previous</a>
+      {% endif %}
+      {% if posts.has_next %}
+        <a href="{{ url_for('main.home', page=posts.next_num) }}">Next</a>
+      {% endif %}
+    </div>
+  {% endif %}
+
 {% endblock %}
